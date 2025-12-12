@@ -18,7 +18,15 @@ class Sidebar {
    * при нажатии на кнопку .sidebar-toggle
    * */
   static initToggleButton() {
+    const toggleButton = document.querySelector(".sidebar-toggle");
+    const body = document.querySelector("body");
 
+    toggleButton.addEventListener("click", (event) => {
+      event.preventDefault();
+
+      body.classList.toggle("sidebar-open");
+      body.classList.toggle("sidebar-collapse");
+    });
   }
 
   /**
@@ -29,6 +37,25 @@ class Sidebar {
    * выходу устанавливает App.setState( 'init' )
    * */
   static initAuthLinks() {
+    const menuItemRegister = document.querySelector(".menu-item_register");
+    menuItemRegister.addEventListener("click", () => {
+      const modal = App.getModal("register");
+      modal.open();
+    });
 
+    const menuItemLogin = document.querySelector(".menu-item_login");
+    menuItemLogin.addEventListener("click", () => {
+      const modal = App.getModal("login");
+      modal.open();
+    });
+
+    const menuItemLogout = document.querySelector(".menu-item_logout");
+    menuItemLogout.addEventListener("click", () => {
+      const modal = User.logout({}, (err, response) => {
+        if (response.success) {
+          App.setState("init");
+        }
+      });
+    });
   }
 }

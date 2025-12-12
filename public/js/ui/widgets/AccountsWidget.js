@@ -13,8 +13,14 @@ class AccountsWidget {
    * Если переданный элемент не существует,
    * необходимо выкинуть ошибку.
    * */
-  constructor( element ) {
-
+  constructor(element) {
+    if (!element) {
+      throw new Error("передан пустой элемент");
+    } else {
+      this.element = element;
+      this.registerEvents();
+      this.update();
+    }
   }
 
   /**
@@ -25,7 +31,22 @@ class AccountsWidget {
    * вызывает AccountsWidget.onSelectAccount()
    * */
   registerEvents() {
+    const createAccountBtn = this.element.querySelector(".create-account");
 
+    if (createAccountBtn) {
+      createAccountBtn.addEventListener("click", () => {
+        event.preventDefault();
+        App.getModal("createAccount").open();
+      });
+    }
+
+    this.element.addEventListener("click", (event) => {
+      event.preventDefault();
+      const accountElem = event.target.closest(".account");
+      if (accountElem) {
+        this.onSelectAccount(accountElem);
+      }
+    });
   }
 
   /**
@@ -39,7 +60,15 @@ class AccountsWidget {
    * метода renderItem()
    * */
   update() {
+    const currentUser = User.current();
+    if (!currentUser) return;
 
+    Account.list(currentUser, (err, response) => {
+      if (response.success) {
+        this.clear();
+        response.data.forEach((account) => this.renderItem(account));
+      }
+    });
   }
 
   /**
@@ -48,7 +77,8 @@ class AccountsWidget {
    * в боковой колонке
    * */
   clear() {
-
+    const accounts = this.element.querySelectorAll(".account");
+    accounts.forEach((elem) => elem.remove());
   }
 
   /**
@@ -58,8 +88,19 @@ class AccountsWidget {
    * счёта класс .active.
    * Вызывает App.showPage( 'transactions', { account_id: id_счёта });
    * */
-  onSelectAccount( element ) {
+  onSelectAccount(element) {
+    if (!element) {
+      throw new Error("Передан пустой элемент");
+    }
 
+    const accounts = Array.from(this.element.querySelectorAll(".account"));
+    accounts.forEach((elem) => elem.classList.remove("active"));
+
+    element.classList.add("active");
+
+    App.showPage("transactions", {
+      account_id: element.dataset.id,
+    });
   }
 
   /**
@@ -67,8 +108,14 @@ class AccountsWidget {
    * отображения в боковой колонке.
    * item - объект с данными о счёте
    * */
-  getAccountHTML(item){
-
+  getAccountHTML(item) {
+    return `
+    <li class="account" data-id="${item.id}">
+        <a href="#">
+          <span>${item.name}</span> /
+          <span>${Number(item.sum).toLocaleString()} ₽</span>
+        </a>
+    </li>`;
   }
 
   /**
@@ -77,7 +124,7 @@ class AccountsWidget {
    * AccountsWidget.getAccountHTML HTML-код элемента
    * и добавляет его внутрь элемента виджета
    * */
-  renderItem(data){
-
+  renderItem(data) {
+    this.element.insertAdjacentHTML("beforeend", this.getAccountHTML(data));
   }
 }

@@ -12,8 +12,15 @@ class AsyncForm {
    * Сохраняет переданный элемент и регистрирует события
    * через registerEvents()
    * */
-  constructor(element) {
 
+  static element;
+
+  constructor(element) {
+    if(!element){
+      throw "Элемент не найден";
+    }
+    this.element = element;
+    this.registerEvents();
   }
 
   /**
@@ -21,6 +28,10 @@ class AsyncForm {
    * вызывает метод submit()
    * */
   registerEvents() {
+        this.element.addEventListener("submit", (e) => {
+      e.preventDefault();
+      this.submit();
+    });
 
   }
 
@@ -32,6 +43,14 @@ class AsyncForm {
    * }
    * */
   getData() {
+    const formData = new FormData(this.element);
+    const values = {};
+
+    for (let [name, value] of formData.entries()) {
+      values[name] = value;
+    }
+
+    return values;
 
   }
 
@@ -44,6 +63,7 @@ class AsyncForm {
    * данные, полученные из метода getData()
    * */
   submit() {
-
+    const data = this.getData();
+    this.onSubmit(data);
   }
 }
